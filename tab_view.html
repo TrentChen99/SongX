@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>SongX · Lead study</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      padding: 26px 4vw 60px;
+      max-width: 1130px;
+      background: #12161b;
+      color: #f5f8f5;
+      font:
+        15px "Segoe UI",
+        system-ui,
+        sans-serif;
+    }
+    header,
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    small,
+    p {
+      color: #b6bfca;
+    }
+    h1 {
+      font-size: clamp(24px, 4vw, 40px);
+      margin: 6px 0;
+      letter-spacing: -1px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    b {
+      color: #bded83;
+    }
+    p {
+      line-height: 1.55;
+      margin: 9px 0 18px;
+    }
+    button,
+    select {
+      background: #292f38;
+      border: 1px solid #3b444f;
+      border-radius: 9px;
+      color: white;
+      font: 600 14px inherit;
+      font-family: inherit;
+      font-weight: 600;
+      padding: 11px;
+      cursor: pointer;
+    }
+    button:hover {
+      border-color: #bef38a;
+    }
+    button.active,
+    #play {
+      background: #bfee86;
+      color: #10161b;
+    }
+    section {
+      background: #1d222a;
+      border-radius: 15px;
+      padding: 17px;
+      margin: 15px 0;
+    }
+    #controls {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      box-shadow: 0 4px 14px #0004;
+    }
+    .wide {
+      flex: 1;
+      min-width: 50px;
+    }
+    input {
+      accent-color: #beed86;
+      width: 100%;
+    }
+    time {
+      font: 14px monospace;
+    }
+    #score {
+      overflow-x: auto;
+      background: #f7f7f2;
+      color: #193044;
+      border-radius: 12px;
+    }
+    svg {
+      display: block;
+      min-width: 670px;
+      width: 100%;
+      touch-action: pan-x pan-y;
+    }
+    svg text {
+      font:
+        600 15px Consolas,
+        monospace;
+    }
+    g {
+      cursor: pointer;
+    }
+    g:hover text {
+      fill: #167d82;
+    }
+    .warn {
+      color: #ffc580;
+    }
+    #readout {
+      min-height: 23px;
+      margin-top: 8px;
+    }
+    #bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(53px, 1fr));
+      gap: 6px;
+    }
+    #bars button {
+      font-size: 12px;
+      padding: 9px 4px;
+      border-top: 3px solid #90bea9;
+    }
+    #bars .check {
+      border-top-color: #ffb45b;
+    }
+    #bars .current {
+      background: #44556b;
+    }
+    #bars .here {
+      background: #bfee86;
+      color: #10161b;
+    }
+    #grid {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      align-items: center;
+    }
+    #info {
+      font-size: 13px;
+    }
+    #badge {
+      letter-spacing: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #bfee86;
+    }
+    .gap {
+      margin-left: auto;
+    }
+    #status {
+      color: #ffcb90;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    #mix {
+      margin-bottom: 13px;
+    }
+    #loop.active {
+      background: #b0d5ff;
+    }
+    #page {
+      margin: 0 0 10px;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+      }
+      section {
+        padding: 10px;
+      }
+      button,
+      select {
+        padding: 9px;
+      }
+      #controls {
+        position: static;
+      }
+      .line {
+        gap: 6px;
+      }
+      #mix {
+        margin-bottom: 8px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <div id="badge">SONGX &nbsp; / &nbsp; LEAD STUDY</div>
+      <h1 id="title"></h1>
+      <small id="meta"></small>
+    </div>
+    <div><b id="count"></b><br /><span class="warn" id="flags"></span></div>
+  </header>
+  <section id="controls">
+    <div class="line" id="mix">
+      <button id="play">▶ Play</button
+      ><button id="lead" class="active">Isolated lead</button
+      ><button id="tab">Play TAB</button
+      ><select id="speed" aria-label="Practice speed">
+        <option value="1">1×</option>
+        <option value=".85">0.85×</option>
+        <option value=".75">0.75×</option>
+        <option value=".5">0.5×</option></select
+      ><button id="loop" class="gap">Loop 2 bars</button>
+    </div>
+    <div class="line">
+      <time id="now"></time
+      ><input
+        type="range"
+        min="0"
+        step=".01"
+        id="seek"
+        class="wide"
+        aria-label="Seek through audio"
+      /><time id="end"></time>
+    </div>
+    <div id="status" role="status"></div>
+  </section>
+  <div id="page" class="line">
+    <button id="prev" aria-label="Previous two bars">←</button><b id="range"></b
+    ><button id="next" aria-label="Next two bars">→</button
+    ><button id="review" class="gap">Next amber note</button>
+  </div>
+  <div id="score"></div>
+  <div id="readout"></div>
+  <p>
+    Pink bands mark unresolved audio. Click a fret to hear its written onset.
+    Switch between the isolated recording and the pitches in the TAB at the same
+    timestamp. The TAB uses a simple plucked tone with a fixed pitch. Listen for
+    missed attacks, bends and notes from other instruments.
+  </p>
+  <section>
+    <div id="grid">
+      <h2>Jump to a bar</h2>
+      <small class="warn">Amber edge = check by ear</small>
+    </div>
+    <div id="bars"></div>
+    <p id="info">
+      Bars count from the lead entry. Pink bands show unresolved audio.
+      Fingerings are suggestions. Amber flags include pitch disagreement,
+      unclear attacks and difficult shifts. Unmarked notes may also be wrong.
+    </p>
+  </section>
+  <script>
+    const data = DATA_HERE,
+      ns = data.notes,
+      $ = (id) => document.getElementById(id),
+      N = Math.ceil(ns.at(-1).end / 32),
+      barTime = (i) => data.start + i * 32 * data.step;
+    const source = new Audio("data:audio/mpeg;base64,AUDIO_HERE"),
+      written = new Audio("data:audio/mpeg;base64,TAB_HERE");
+    let audio = source,
+      page = -1,
+      loop = false,
+      chosen = 0,
+      playing = false,
+      token = 0;
+    const clock = (x) =>
+      Math.floor(x / 60) + ":" + (x % 60).toFixed(1).padStart(4, "0");
+    const bar = (x) =>
+      Math.max(
+        0,
+        Math.min(N - 1, Math.floor((x - data.start) / (32 * data.step))),
+      );
+    $("title").textContent = data.title;
+    $("count").textContent = ns.length + " suggested notes";
+    $("flags").textContent =
+      ns.filter((n) => n.review).length + " flagged for review";
+    $("meta").textContent =
+      "Standard tuning · 24 frets · 4/4 · " + data.bpm + " bpm";
+    function draw(p) {
+      page = p;
+      const start = p * 32;
+      $("range").textContent = "Bars " + (p + 1) + "–" + Math.min(N, p + 2);
+      $("prev").disabled = p === 0;
+      $("next").disabled = p + 2 >= N;
+      let html =
+        '<svg viewBox="0 0 1080 266" xmlns="http://www.w3.org/2000/svg">';
+      for (const [a, b] of data.gaps || []) {
+        const l = Math.max(0, (a / 100 - data.start) / data.step - start),
+          r = Math.min(64, (b / 100 - data.start) / data.step - start);
+        if (r > l)
+          html +=
+            '<rect x="' +
+            (51 + l * 15.75) +
+            '" y="43" width="' +
+            (r - l) * 15.75 +
+            '" height="190" fill="#ffdddd"/>';
+      }
+      for (let i = 0; i < 6; i++) {
+        const y = 60 + 32 * i;
+        html +=
+          '<text x="18" y="' +
+          (y + 5) +
+          '">' +
+          "eBGDAE"[i] +
+          '</text><path stroke="#a0b0b8" d="M45 ' +
+          y +
+          'H1060"/>';
+      }
+      for (let i = 0; i <= 8; i++) {
+        const x = 45 + i * 126;
+        html +=
+          '<path stroke="' +
+          (i % 4 ? "#d1dadb" : "#687887") +
+          '" d="M' +
+          x +
+          ' 43V233"/>';
+        if (i < 8 && p + i / 4 < N)
+          html +=
+            '<text x="' +
+            (x + 4) +
+            '" y="28" fill="#647788">' +
+            (i % 4
+              ? (i % 4) + 1
+              : "Bar " + (p + i / 4 + 1) + "  · " + clock(barTime(p + i / 4))) +
+            "</text>";
+      }
+      const X = (t) => 51 + 15.75 * (t - start);
+      for (const [i, n] of ns.entries()) {
+        if (n.end <= start || n.tick >= start + 64) continue;
+        const x = X(Math.max(start, n.tick)),
+          y = 60 + (n.string - 1) * 32;
+        html +=
+          '<path stroke="#70bdb0" stroke-width="3" d="M' +
+          x +
+          " " +
+          y +
+          "H" +
+          (X(Math.min(start + 64, n.end)) - 5) +
+          '"/>';
+        if (n.tick < start) continue;
+        html +=
+          '<g data-n="' +
+          i +
+          '"><rect x="' +
+          (x - 10) +
+          '" y="' +
+          (y - 13) +
+          '" width="20" height="26" rx="4" fill="' +
+          (n.review ? "#ffe2b6" : "#f7f7f2") +
+          '"/><text text-anchor="middle" x="' +
+          x +
+          '" y="' +
+          (y + 5) +
+          '" fill="' +
+          (n.review ? "#9b4400" : "#163048") +
+          '">' +
+          n.fret +
+          "</text></g>";
+      }
+      $("score").innerHTML =
+        html +
+        '<path id="cursor" stroke="#dc465a" stroke-width="2" d="M0 39V235" pointer-events="none"/></svg>';
+      $("score")
+        .querySelectorAll("g")
+        .forEach(
+          (g) =>
+            (g.onclick = () => {
+              const n = ns[+g.dataset.n];
+              jump(data.start + n.tick * data.step);
+              describe(n);
+            }),
+        );
+    }
+    function describe(n) {
+      const name =
+        ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"][
+          n.n % 12
+        ] +
+        (Math.floor(n.n / 12) - 1);
+      $("readout").textContent =
+        name +
+        "   ·   String " +
+        n.string +
+        "   ·   Fret " +
+        n.fret +
+        "   ·   Detected at " +
+        clock(n.a / 100) +
+        (n.review ? "   ·   Check by ear" : "") +
+        (n.shift ? "   ·   Fast shift" : "");
+      $("readout").className = n.review ? "warn" : "";
+    }
+    function jump(x) {
+      chosen = Math.max(0, Math.min(x, (source.duration || barTime(N)) - 0.03));
+      if (audio.readyState) audio.currentTime = chosen;
+      paint(chosen);
+    }
+    function paint(x) {
+      const b = bar(x),
+        p = b - (b % 2);
+      if (p !== page) draw(p);
+      const k = (x - barTime(page)) / data.step;
+      $("cursor").setAttribute(
+        "transform",
+        "translate(" + Math.max(45, Math.min(1059, 51 + k * 15.75)) + ",0)",
+      );
+      $("seek").value = x;
+      $("now").textContent = clock(x);
+      const n = ns.find(
+        (e) => e.tick <= k + page * 32 + 0.003 && e.end > k + page * 32 + 0.003,
+      );
+      if (n) describe(n);
+      else $("readout").textContent = "—";
+      Array.from($("bars").children).forEach((el, i) => {
+        el.classList.toggle("here", i === b);
+        el.classList.toggle("current", i === p || i === p + 1);
+      });
+    }
+    function play(v) {
+      const id = ++token;
+      playing = v;
+      $("play").textContent = v ? "Ⅱ Pause" : "▶ Play";
+      if (v) {
+        audio.playbackRate = +$("speed").value;
+        audio.play().catch(() => {
+          if (token === id) {
+            play(false);
+            $("status").textContent =
+              "Audio unavailable. Open this HTML in Chrome or Edge.";
+          }
+        });
+      } else audio.pause();
+    }
+    function toggle(a) {
+      if (audio === a) return;
+      const was = playing;
+      const x = audio.currentTime || chosen;
+      play(false);
+      audio = a;
+      jump(x);
+      $("lead").classList.toggle("active", a === source);
+      $("tab").classList.toggle("active", a === written);
+      if (was) play(true);
+    }
+    for (let i = 0; i < N; i++) {
+      const b = document.createElement("button");
+      b.textContent = i + 1;
+      const count = ns.filter(
+        (e) => Math.floor(e.tick / 32) === i && e.review,
+      ).length;
+      b.title = clock(barTime(i)) + " · " + count + " flagged";
+      if (
+        count ||
+        data.gaps.some(
+          ([a, z]) => a / 100 < barTime(i + 1) && z / 100 > barTime(i),
+        )
+      )
+        b.className = "check";
+      b.onclick = () => jump(barTime(i) + 0.001);
+      $("bars").append(b);
+    }
+    $("play").onclick = () => play(!playing);
+    $("lead").onclick = () => toggle(source);
+    $("tab").onclick = () => toggle(written);
+    $("speed").onchange = () => (audio.playbackRate = +$("speed").value);
+    $("seek").oninput = (e) => jump(+e.target.value);
+    $("loop").onclick = () => {
+      loop = !loop;
+      $("loop").classList.toggle("active", loop);
+    };
+    $("prev").onclick = () => jump(barTime(page - 2) + 0.001);
+    $("next").onclick = () => jump(barTime(page + 2) + 0.001);
+    $("review").onclick = () => {
+      const n =
+        ns.find(
+          (e) => e.review && data.start + e.tick * data.step > chosen + 0.04,
+        ) || ns.find((e) => e.review);
+      if (n) jump(data.start + n.tick * data.step + 0.001);
+    };
+    for (const a of [source, written]) {
+      a.onloadedmetadata = () => {
+        if (a === source) {
+          $("end").textContent = clock(a.duration);
+          $("seek").max = a.duration;
+        }
+        if (audio === a) a.currentTime = chosen;
+      };
+      a.ontimeupdate = () => {
+        if (
+          a === audio &&
+          playing &&
+          loop &&
+          a.currentTime >= barTime(page + 2)
+        )
+          jump(barTime(page) + 0.001);
+      };
+      a.onended = () => {
+        if (a === audio) {
+          if (loop) {
+            jump(barTime(page));
+            play(true);
+          } else {
+            play(false);
+            jump(data.start);
+          }
+        }
+      };
+    }
+    jump(data.start + 0.001);
+    function frame() {
+      if (playing) {
+        chosen = audio.currentTime;
+        if (loop && chosen >= barTime(page + 2) - 0.015)
+          jump(barTime(page) + 0.001);
+        else paint(chosen);
+      }
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+</html>

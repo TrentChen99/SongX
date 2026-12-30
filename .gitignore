@@ -1,0 +1,17 @@
+# Keep user files, model weights and rendered scores private by default
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/app.py
+!/engine.py
+!/guitar.py
+!/pitch_model.py
+!/lead_tab.py
+!/tab_export.py
+!/evaluate.py
+!/get_models.py
+!/test_songx.py
+!/index.html
+!/tab_view.html
+!/desk.js

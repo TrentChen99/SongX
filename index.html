@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SongX · Guitar studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101113;
+        color: #f1f1f3;
+        font:
+          14px "Segoe UI",
+          system-ui,
+          sans-serif;
+        --accent: #c0f574;
+        --border: #303135;
+        --soft: #a4a6af;
+        --panel: #1a1b1f;
+        --left: 224px;
+        --right: 51px;
+      }
+      button,
+      input,
+      select,
+      a {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a,
+      select {
+        cursor: pointer;
+        border: none;
+        background: none;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px;
+        border-radius: 8px;
+        white-space: nowrap;
+        font-weight: 550;
+      }
+      button:hover,
+      a:hover {
+        background: #ffffff10;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      svg {
+        width: 19px;
+        height: 19px;
+        flex: none;
+        vertical-align: middle;
+      }
+      button svg,
+      a svg {
+        pointer-events: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(22px, 2.5vw, 36px);
+        letter-spacing: -1.1px;
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.4px;
+      }
+      small,
+      .sub {
+        color: var(--soft);
+        font-size: 13px;
+      }
+      .mono,
+      time {
+        font:
+          13px Consolas,
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      time {
+        white-space: nowrap;
+      }
+      .flex {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .primary {
+        background: var(--accent);
+        color: #152207;
+        font-weight: 650;
+        padding: 12px 18px;
+      }
+      .primary:hover {
+        background: #d0ff91;
+        color: #0d1507;
+      }
+      .border,
+      select {
+        border: 1px solid #393b40;
+        background: #212327;
+        color: #dedee4;
+      }
+      .label {
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 1.45px;
+        text-transform: uppercase;
+        color: var(--soft);
+      }
+      header {
+        height: 72px;
+        border-bottom: 1px solid var(--border);
+        padding: 0 3vw;
+        background: #151619;
+      }
+      .brand {
+        letter-spacing: -1px;
+        font-weight: 700;
+        font-size: 21px;
+        gap: 10px;
+      }
+      .brand svg {
+        width: 33px;
+        height: 33px;
+        color: var(--accent);
+      }
+      .local {
+        margin-left: auto;
+        color: #bec1c7;
+        font-size: 13px;
+      }
+      .dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 100%;
+        background: var(--accent);
+        margin-right: 8px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        min-height: calc(100vh - 72px);
+      }
+      aside {
+        border-right: 1px solid var(--border);
+        padding: 29px 16px;
+        background: #151619;
+      }
+      aside h2 {
+        padding: 0 9px 18px;
+      }
+      #count {
+        font-size: 12px;
+        background: #2c2d32;
+        border-radius: 6px;
+        color: #c8c9d0;
+        padding: 2px 7px;
+        margin-left: auto;
+      }
+      .search {
+        background: #101114;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px;
+        color: #90939b;
+        gap: 8px;
+      }
+      .search input {
+        width: 100%;
+        min-width: 0;
+        outline: none;
+        border: none;
+        background: none;
+        color: white;
+      }
+      .search:focus-within {
+        border-color: var(--accent);
+      }
+      #list {
+        margin: 16px 0;
+        max-height: calc(100vh - 408px);
+        min-height: 150px;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #404247 transparent;
+      }
+      .song {
+        text-align: left;
+        width: 100%;
+        justify-content: start;
+        gap: 11px;
+        padding: 11px 9px;
+        margin-bottom: 4px;
+      }
+      .song strong,
+      .song small {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .song strong {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .song small {
+        font-size: 12px;
+        margin-top: 5px;
+        font-weight: 400;
+      }
+      .song[aria-current="true"] {
+        background: #2a3026;
+        color: var(--accent);
+      }
+      .cover {
+        width: 41px;
+        height: 41px;
+        border-radius: 6px;
+        flex: none;
+      }
+      #drop {
+        width: 100%;
+        flex-direction: column;
+        padding: 22px 10px;
+        border: 1px dashed #47494e;
+        background: #1b1c20;
+        gap: 7px;
+      }
+      #drop svg {
+        color: var(--accent);
+        margin-bottom: 4px;
+        width: 24px;
+        height: 24px;
+      }
+      #drop small {
+        font-weight: 400;
+        font-size: 12px;
+      }
+      article {
+        padding: 32px clamp(20px, 3vw, 60px);
+        max-width: 1550px;
+        width: 100%;
+        margin: 0 auto;
+        min-width: 0;
+      }
+      .hero {
+        gap: 22px;
+        margin-bottom: 32px;
+      }
+      #art {
+        width: 113px;
+        height: 113px;
+        box-shadow: 0 7px 18px #0003;
+        border-radius: 13px;
+      }
+      .hero .label {
+        color: var(--accent);
+        margin-bottom: 9px;
+        display: block;
+      }
+      #details {
+        margin-top: 12px;
+      }
+      .tools {
+        justify-content: space-between;
+        margin: 20px 0 12px;
+      }
+      .tools button {
+        font-size: 13px;
+        color: #c3c5cd;
+      }
+      .transport {
+        border: 1px solid var(--border);
+        background: var(--panel);
+        padding: 15px 18px;
+        border-radius: 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .round {
+        background: var(--accent);
+        border-radius: 50%;
+        width: 46px;
+        height: 46px;
+        color: #101113;
+        flex: none;
+      }
+      .round:hover {
+        background: #d6ffa3;
+        color: #101113;
+      }
+      .round svg {
+        width: 23px;
+        height: 23px;
+      }
+      .transport time {
+        color: #b8bcc6;
+      }
+      .transport b {
+        color: #fff;
+      }
+      .transport select {
+        font-size: 13px;
+        padding: 7px;
+      }
+      .toggle[aria-pressed="true"] {
+        background: #343f27;
+        color: var(--accent);
+      }
+      .rail {
+        flex: 1;
+        min-width: 72px;
+      }
+      input[type="range"] {
+        cursor: pointer;
+        accent-color: var(--accent);
+        width: 100%;
+        min-width: 0;
+        height: 5px;
+        margin: 0;
+      }
+      #master {
+        width: 75px;
+      }
+      .transport .flex {
+        gap: 6px;
+      }
+      #rack {
+        background: var(--panel);
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .track,
+      #ruler {
+        display: grid;
+        grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+        align-items: center;
+      }
+      .track {
+        border-top: 1px solid var(--border);
+      }
+      .controls {
+        padding: 18px 15px;
+      }
+      .name {
+        gap: 8px;
+        font-weight: 600;
+      }
+      .name svg {
+        color: var(--tint);
+      }
+      .name button {
+        width: 29px;
+        height: 29px;
+        border-radius: 50%;
+        background: #ffffff0b;
+      }
+      .name button:hover {
+        background: #ffffff20;
+      }
+      .name button svg {
+        width: 16px;
+      }
+      .adjust {
+        margin-top: 15px;
+        gap: 6px;
+      }
+      .adjust button {
+        background: #2b2d33;
+        border: 1px solid #404248;
+        padding: 0;
+        width: 28px;
+        height: 27px;
+        font: 600 12px system-ui;
+      }
+      .adjust button[aria-pressed="true"] {
+        color: #141417;
+        background: var(--tint);
+        border-color: transparent;
+      }
+      .adjust .mute[aria-pressed="true"] {
+        background: #ff927e;
+      }
+      .adjust input {
+        accent-color: var(--tint);
+        margin-left: 6px;
+        flex: 1;
+      }
+      .adjust output {
+        font:
+          11px Consolas,
+          monospace;
+        width: 31px;
+        color: #c3c6ce;
+        text-align: right;
+      }
+      .wave {
+        position: relative;
+        background: color-mix(in srgb, var(--tint) 7%, #121317);
+        height: 100%;
+        min-height: 94px;
+        overflow: hidden;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .wave canvas {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .quiet canvas {
+        opacity: 0.22;
+      }
+      .wave:after,
+      #ticks:after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: var(--pos, 0%);
+        width: 2px;
+        background: white;
+        pointer-events: none;
+      }
+      .wave:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #fff1 var(--pos, 0%), transparent 0);
+      }
+      .save {
+        color: #bbbec7;
+        justify-self: center;
+      }
+      #ruler {
+        height: 37px;
+        color: #a2a5af;
+        font-size: 11px;
+      }
+      #ruler > span {
+        padding-left: 17px;
+      }
+      #ticks {
+        position: relative;
+        height: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font:
+          11px Consolas,
+          monospace;
+        background: repeating-linear-gradient(
+            90deg,
+            #43454d 0 1px,
+            transparent 1px 2.5%
+          )
+          bottom/100% 5px no-repeat;
+      }
+      #ticks:after {
+        width: 10px;
+        height: 9px;
+        top: auto;
+        bottom: 0;
+        transform: translateX(-4px);
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+      }
+      footer {
+        justify-content: space-between;
+        margin-top: 16px;
+        color: #989ba6;
+        font-size: 12px;
+        flex-wrap: wrap;
+      }
+      kbd {
+        border: 1px solid #41434a;
+        padding: 1px 4px;
+        border-radius: 4px;
+      }
+      dialog {
+        width: min(450px, 94vw);
+        background: #1c1d22;
+        color: white;
+        border: 1px solid #3b3d43;
+        border-radius: 18px;
+        padding: 24px;
+      }
+      dialog::backdrop {
+        background: #050608bb;
+        backdrop-filter: blur(6px);
+      }
+      dialog p,
+      #welcome p {
+        line-height: 1.6;
+        color: #b9bbc4;
+        margin: 14px 0;
+      }
+      dialog select,
+      dialog .primary {
+        width: 100%;
+        margin-top: 10px;
+        padding: 13px;
+      }
+      #welcome {
+        padding: 12vh 0;
+        text-align: center;
+      }
+      #job,
+      #notice {
+        background: #25292a;
+        border: 1px solid #404647;
+        padding: 16px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+      }
+      #job strong {
+        overflow-wrap: anywhere;
+      }
+      progress {
+        width: 100%;
+        height: 7px;
+        accent-color: var(--accent);
+        margin-top: 12px;
+      }
+      #notice {
+        background: #382426;
+        color: #ffcdc4;
+      }
+      #veil {
+        position: fixed;
+        inset: 12px;
+        background: #16200ff2;
+        border: 2px dashed var(--accent);
+        border-radius: 20px;
+        z-index: 9;
+        display: grid;
+        place-items: center;
+        font-size: 24px;
+        pointer-events: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #libraryToggle {
+        display: none;
+      }
+      @media (max-width: 1050px) {
+        main {
+          grid-template-columns: 218px minmax(0, 1fr);
+        }
+        aside {
+          padding: 22px 10px;
+        }
+        body {
+          --left: 190px;
+          --right: 42px;
+        }
+        .controls {
+          padding: 15px 10px;
+        }
+        .transport {
+          gap: 6px;
+          padding: 12px;
+        }
+        #master {
+          width: 55px;
+        }
+        .transport .volume {
+          display: none;
+        }
+      }
+      @media (max-width: 880px) {
+        main {
+          display: block;
+        }
+        #libraryToggle {
+          display: flex;
+        }
+        aside {
+          display: none;
+          border-bottom: 1px solid var(--border);
+          padding: 16px 5%;
+        }
+        aside.open {
+          display: block;
+        }
+        #list {
+          max-height: 245px;
+        }
+        #drop {
+          display: none;
+        }
+        header {
+          height: 62px;
+        }
+        .local {
+          display: none;
+        }
+        #libraryToggle {
+          margin-left: auto;
+        }
+        article {
+          padding: 24px 4vw;
+        }
+        #art {
+          width: 82px;
+          height: 82px;
+        }
+        .hero {
+          gap: 14px;
+          margin-bottom: 22px;
+        }
+      }
+      @media (max-width: 610px) {
+        header {
+          gap: 4px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        .brand svg {
+          width: 26px;
+        }
+        .primary {
+          padding: 11px;
+          font-size: 13px;
+        }
+        #libraryToggle {
+          font-size: 0;
+          gap: 0;
+        }
+        .track {
+          grid-template-columns: 1fr 40px;
+        }
+        .wave {
+          grid-column: 1/3;
+          grid-row: 2;
+          min-height: 70px;
+        }
+        .controls {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 12px;
+        }
+        .adjust {
+          margin: 0;
+          flex: 1;
+        }
+        .adjust output {
+          display: none;
+        }
+        .name {
+          font-size: 13px;
+        }
+        .adjust input {
+          width: 35px;
+        }
+        #ruler {
+          display: block;
+          padding: 0 8px;
+        }
+        #ruler > span {
+          display: none;
+        }
+        .rail {
+          order: 10;
+          flex-basis: 100%;
+          margin: 10px 3px;
+        }
+        .transport {
+          justify-content: space-between;
+        }
+        .transport time {
+          font-size: 12px;
+        }
+        .round {
+          width: 38px;
+          height: 38px;
+        }
+        .transport button {
+          padding: 6px;
+        }
+        .transport select {
+          padding: 5px;
+        }
+        .hero .label {
+          font-size: 10px;
+        }
+        #details {
+          font-size: 12px;
+          margin-top: 7px;
+        }
+        .hero {
+          align-items: start;
+        }
+        #art {
+          width: 64px;
+          height: 64px;
+        }
+        footer span:last-child {
+          display: none;
+        }
+      }
+      @media (min-width: 881px) and (max-height: 800px) {
+        header {
+          height: 60px;
+        }
+        main {
+          min-height: calc(100vh - 60px);
+        }
+        article {
+          padding-top: 21px;
+          padding-bottom: 12px;
+        }
+        #art {
+          width: 86px;
+          height: 86px;
+        }
+        .hero {
+          margin-bottom: 21px;
+        }
+        .transport {
+          padding: 10px 16px;
+        }
+        .tools {
+          margin: 11px 0 8px;
+        }
+        .controls {
+          padding-block: 12px;
+        }
+        .adjust {
+          margin-top: 10px;
+        }
+        .wave {
+          min-height: 88px;
+        }
+        footer {
+          margin-top: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="flex">
+      <div class="brand flex">
+        <svg
+          viewBox="0 0 36 36"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+        >
+          <path d="M4 15v7M11 8v20M18 4v28M25 11v14M32 16v5" /></svg
+        >SongX
+      </div>
+      <span class="local"><i class="dot"></i>On this device</span
+      ><button
+        id="libraryToggle"
+        data-icon="library"
+        aria-label="Toggle library"
+      >
+        Library</button
+      ><button id="add" class="primary" data-icon="plus">New split</button>
+    </header>
+    <main>
+      <aside id="sidebar">
+        <h2 class="flex">Library <span id="count"></span></h2>
+        <label class="search flex" data-icon="search"
+          ><input
+            id="filter"
+            type="search"
+            placeholder="Search songs"
+            aria-label="Search songs"
+        /></label>
+        <div id="list"></div>
+        <button id="drop" data-icon="upload">
+          Drop a song here<small>MP3, WAV or FLAC</small>
+        </button>
+      </aside>
+      <article>
+        <div id="notice" role="alert" hidden></div>
+        <div id="job" hidden>
+          <div class="flex">
+            <div class="grow">
+              <strong id="jobTitle"></strong>
+              <div class="sub" id="phase" role="status"></div>
+            </div>
+            <span id="pct" class="mono"></span
+            ><button id="cancel" class="border">Cancel</button>
+          </div>
+          <progress id="bar" max="100"></progress>
+        </div>
+        <div id="welcome" hidden>
+          <h1>Isolate your guitar parts</h1>
+          <p>
+            Drop a song here to separate lead guitar, rhythm guitar and backing.
+          </p>
+          <button id="start" class="primary" data-icon="upload">
+            Choose audio
+          </button>
+        </div>
+        <section id="studio" hidden>
+          <div class="hero flex">
+            <canvas class="cover" id="art" width="320" height="320"></canvas>
+            <div class="grow">
+              <span class="label" id="kind"></span>
+              <h1 id="title"></h1>
+              <p class="sub" id="details"></p>
+            </div>
+          </div>
+          <div class="transport flex">
+            <div class="flex">
+              <button
+                id="home"
+                data-icon="home"
+                aria-label="Return to start"
+              ></button
+              ><button
+                id="play"
+                class="round"
+                data-icon="play"
+                aria-label="Play"
+              ></button>
+            </div>
+            <time><b id="current">0:00</b> / <span id="length"></span></time
+            ><input
+              class="rail"
+              id="seek"
+              type="range"
+              min="0"
+              step=".01"
+              value="0"
+              aria-label="Position"
+            />
+            <button
+              id="loop"
+              data-icon="loop"
+              class="toggle"
+              aria-pressed="false"
+              aria-label="Repeat song"
+            ></button
+            ><select
+              id="rate"
+              aria-label="Playback speed"
+              title="Speed changes pitch"
+            >
+              <option value=".5">0.5×</option>
+              <option value=".75">0.75×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.25">1.25×</option>
+            </select>
+            <div class="volume flex">
+              <button
+                id="sound"
+                data-icon="volume"
+                aria-label="Mute master"
+              ></button
+              ><input
+                type="range"
+                aria-label="Master volume"
+                min="0"
+                max="1"
+                step=".01"
+                value=".85"
+                id="master"
+              />
+            </div>
+          </div>
+          <div class="tools flex">
+            <h2>Tracks</h2>
+            <button id="reset" data-icon="reset">Reset mix</button>
+          </div>
+          <div id="rack">
+            <div id="ruler">
+              <span class="label">Mixer</span>
+              <div id="ticks"></div>
+            </div>
+            <div id="rows"></div>
+          </div>
+          <footer class="flex">
+            <span id="help">M &nbsp; Mute &nbsp; · &nbsp; S &nbsp; Solo</span
+            ><span
+              ><kbd>Space</kbd> Play / pause &nbsp; <kbd>←</kbd>
+              <kbd>→</kbd> Skip 5s</span
+            >
+          </footer>
+        </section>
+      </article>
+    </main>
+    <dialog id="importer">
+      <div class="flex">
+        <h2 class="grow">New split</h2>
+        <button id="close" data-icon="close" aria-label="Close"></button>
+      </div>
+      <p>
+        Your audio stays on this computer. Choose an MP3, WAV or FLAC up to 10
+        minutes and 300 MB.
+      </p>
+      <label class="label" for="mode">Separation mode</label
+      ><select id="mode">
+        <option value="guitar">Guitars · Lead, rhythm and backing</option>
+        <option value="6">6 tracks · Guitar, piano and band</option>
+        <option value="4">4 tracks · Vocals, drums, bass, other</option>
+      </select>
+      <p id="hint">
+        Two models isolate the guitars and split the parts. This can take
+        several minutes.
+      </p>
+      <button id="choose" class="primary" data-icon="upload">
+        Choose audio
+      </button>
+    </dialog>
+    <input type="file" id="file" accept=".wav,.mp3,.flac" hidden />
+    <div id="veil" hidden>Drop to separate guitars</div>
+    <script src="/desk.js"></script>
+  </body>
+</html>
